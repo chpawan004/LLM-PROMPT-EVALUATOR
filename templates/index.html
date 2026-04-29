@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LLM Prompt Evaluator</title>
+</head>
+<body>
+
+<h2>LLM Prompt Evaluator</h2>
+
+<textarea id="prompt" placeholder="Enter prompt" rows="4" cols="50"></textarea><br><br>
+
+<button onclick="generate()">Generate Response</button>
+
+<h3>Response:</h3>
+<p id="response"></p>
+
+<h3>Rate Response</h3>
+Accuracy: <input type="number" id="accuracy" min="1" max="5"><br>
+Relevance: <input type="number" id="relevance" min="1" max="5"><br>
+Coherence: <input type="number" id="coherence" min="1" max="5"><br><br>
+
+<button onclick="submitData()">Submit Evaluation</button>
+
+<script>
+function generate() {
+    let prompt = document.getElementById("prompt").value;
+
+    fetch('/generate', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'prompt=' + prompt
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("response").innerText = data.response;
+    });
+}
+
+function submitData() {
+    fetch('/submit', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            prompt: document.getElementById("prompt").value,
+            response: document.getElementById("response").innerText,
+            accuracy: document.getElementById("accuracy").value,
+            relevance: document.getElementById("relevance").value,
+            coherence: document.getElementById("coherence").value
+        })
+    })
+    .then(res => res.json())
+    .then(data => alert("Saved Successfully!"));
+}
+</script>
+
+</body>
+</html>
